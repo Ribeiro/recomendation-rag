@@ -1,0 +1,13 @@
+spring:
+  ai:
+    google:
+      genai:
+        api-key: test-key-not-used
+        embedding:
+          api-key: test-key-not-used
+          text:
+            options:
+              dimensions: 8
+    vectorstore:
+      pgvector:
+        dimensions: 8

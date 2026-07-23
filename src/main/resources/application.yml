@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: recomendation-rag
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/recomendation}
+    username: ${SPRING_DATASOURCE_USERNAME:recomendation}
+    password: ${SPRING_DATASOURCE_PASSWORD:recomendation}
+    driver-class-name: org.postgresql.Driver
+
+  ai:
+    google:
+      genai:
+        api-key: ${GOOGLE_GENAI_API_KEY:}
+        chat:
+          options:
+            model: ${GOOGLE_GENAI_CHAT_MODEL:gemini-3.5-flash-lite}
+        embedding:
+          api-key: ${GOOGLE_GENAI_API_KEY:}
+          text:
+            options:
+              model: ${GOOGLE_GENAI_EMBEDDING_MODEL:gemini-embedding-001}
+              dimensions: ${EMBEDDING_DIMENSIONS:1536}
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        index-type: hnsw
+        distance-type: cosine_distance
+        dimensions: ${EMBEDDING_DIMENSIONS:1536}
+
+logging:
+  level:
+    com.gtech.recomendation: ${APP_LOG_LEVEL:INFO}

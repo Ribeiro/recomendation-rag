@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: recomendation-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-recomendation}
+      POSTGRES_USER: ${POSTGRES_USER:-recomendation}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-recomendation}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-recomendation} -d ${POSTGRES_DB:-recomendation}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: recomendation-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-recomendation}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-recomendation}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-recomendation}
+      GOOGLE_GENAI_API_KEY: ${GOOGLE_GENAI_API_KEY}
+      GOOGLE_GENAI_CHAT_MODEL: ${GOOGLE_GENAI_CHAT_MODEL:-gemini-3.5-flash-lite}
+      GOOGLE_GENAI_EMBEDDING_MODEL: ${GOOGLE_GENAI_EMBEDDING_MODEL:-gemini-embedding-001}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-1536}
+
+volumes:
+  pgdata:
